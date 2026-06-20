@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: orders_microservice
+  labels:
+    app: orders_microservice
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: orders_microservice
+  template:
+    metadata:
+      labels:
+        app: orders_microservice
+    spec:
+      containers:
+        - name: orders_microservice
+          image: registry.example.com/orders_microservice:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              value: "postgres://admin:s3cr3t-prod-password@db:5432/app"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+            initialDelaySeconds: 5
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: orders_microservice
+spec:
+  type: ClusterIP
+  selector:
+    app: orders_microservice
+  ports:
+    - port: 80
+      targetPort: 3000
